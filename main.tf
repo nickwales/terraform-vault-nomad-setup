@@ -41,7 +41,7 @@ resource "vault_jwt_auth_backend_role" "nomad_workload" {
   #
   # You must use the job ID in Vault Enterprise to comply with billing and
   # Terms of Service requirements.
-  user_claim              = "/nomad_job_id"
+  user_claim              = "/nomad_task"
   user_claim_json_pointer = true
 
   claim_mappings = {
@@ -87,20 +87,24 @@ resource "vault_policy" "nomad_workload" {
 
   name   = var.default_policy_name
   policy = <<EOT
-path "secret/data/{{identity.entity.aliases.${vault_jwt_auth_backend.nomad.accessor}.metadata.nomad_namespace}}/{{identity.entity.aliases.${vault_jwt_auth_backend.nomad.accessor}.metadata.nomad_job_id}}/*" {
+path "kv2/data/{{identity.entity.aliases.${vault_jwt_auth_backend.nomad.accessor}.metadata.nomad_namespace}}/{{identity.entity.aliases.${vault_jwt_auth_backend.nomad.accessor}.metadata.nomad_job_id}}/*" {
   capabilities = ["read"]
 }
 
-path "secret/data/{{identity.entity.aliases.${vault_jwt_auth_backend.nomad.accessor}.metadata.nomad_namespace}}/{{identity.entity.aliases.${vault_jwt_auth_backend.nomad.accessor}.metadata.nomad_job_id}}" {
+path "kv2/data/{{identity.entity.aliases.${vault_jwt_auth_backend.nomad.accessor}.metadata.nomad_namespace}}/{{identity.entity.aliases.${vault_jwt_auth_backend.nomad.accessor}.metadata.nomad_job_id}}" {
   capabilities = ["read"]
 }
 
-path "secret/metadata/{{identity.entity.aliases.${vault_jwt_auth_backend.nomad.accessor}.metadata.nomad_namespace}}/*" {
+path "kv2/metadata/{{identity.entity.aliases.${vault_jwt_auth_backend.nomad.accessor}.metadata.nomad_namespace}}/*" {
   capabilities = ["list"]
 }
 
-path "secret/metadata/*" {
+path "kv2/metadata/*" {
   capabilities = ["list"]
+}
+
+path "kv2/data/*" {
+  capabilities = ["read"]
 }
 EOT
 }
